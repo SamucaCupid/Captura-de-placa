@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+  rel="stylesheet"
+/>
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+/>
+
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/static/css/pesqemp.css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="shortcut icon" href="minilogo.png" type="image/png" />
+    <title>Park Assist</title>
+  </head>
+
+  <body>
+    <div class="background-image">
+      <div id="container">
+        <button id="toggle-mode">
+          <span class="sr-only">Ativar Light Mode</span>
+          <i class="ph-bold ph-sun"></i>
+          <i class="ph-bold ph-moon"></i>
+        </button>
+
+        <div id="logo">
+          <img
+            src="/static/img/logo.png"
+            alt="Imagem de um carro em uma garagem com a palavra ParkAssist"
+          />
+        </div>
+
+        {% with messages = get_flashed_messages() %} {% if messages %}
+        <ul class="flash-messages">
+          {% for message in messages %}
+          <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %} {% endwith %}
+
+        <form>
+          <h1>Lista de Clientes</h1>
+          <div id="lista-clientes"></div>
+
+          <br />
+          <div id="button-container">
+            <button id="cancel-btn">Voltar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let darkMode = true;
+
+      document.addEventListener("DOMContentLoaded", (event) => {
+        const empresaId = "{{ empresaId }}";
+
+        fetch(`http://127.0.0.1:5000/empresas/${empresaId}/clientes-estacionados`)
+          .then((response) => response.json())
+          .then((clientes) => {
+            const listaClientes = document.getElementById("lista-clientes");
+
+            listaClientes.innerHTML = "";
+
+            clientes.forEach((cliente) => {
+              const divCliente = document.createElement("div");
+              divCliente.classList.add("cliente");
+
+              const nome = document.createElement("p");
+              nome.textContent = `Nome: ${cliente.nome}`;
+              divCliente.appendChild(nome);
+
+              const placa = document.createElement("p");
+              placa.textContent = `Placa: ${cliente.placa}`;
+              divCliente.appendChild(placa);
+
+              listaClientes.appendChild(divCliente);
+            });
+          });
+      });
+
+      const buttonToggle = document.getElementById("toggle-mode");
+      // Verificar se a preferência do usuário está armazenada
+      const isLightMode = localStorage.getItem("isLightMode") === "true";
+
+      // Aplicar ou remover a classe de acordo com a preferência
+      if (isLightMode) {
+        document.documentElement.classList.add("light");
+      } else {
+        document.documentElement.classList.remove("light");
+      }
+
+      buttonToggle.addEventListener("click", (event) => {
+        document.documentElement.classList.toggle("light");
+
+        const isLightMode =
+          document.documentElement.classList.contains("light");
+
+        localStorage.setItem("isLightMode", isLightMode.toString());
+
+        const mode = darkMode ? "light" : "dark";
+        event.currentTarget.querySelector(
+          "span"
+        ).textContent = `${mode} mode ativado`;
+
+        darkMode = !darkMode;
+      });
+    </script>
+
+    <script>
+      function converterMaiusculas(input) {
+        input.value = input.value.toUpperCase();
+      }
+    </script>
+
+    <script>
+      document
+        .getElementById("cancel-btn")
+        .addEventListener("click", function () {
+          window.location.href = 'login.html';
+        });
+    </script>
+
+    <script src="enter.js"></script>
+  </body>
+</html>
